@@ -1,0 +1,27 @@
+[package]
+name = "ym-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Yardmaster desktop app (GPUI)."
+
+[[bin]]
+name = "yardmaster"
+path = "src/main.rs"
+
+[dependencies]
+ym-core.workspace = true
+ym-git.workspace = true
+ym-graph.workspace = true
+gpui-kit = { workspace = true, features = ["syntect"] }
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+log.workspace = true
+env_logger.workspace = true
+schemars = "1.0"
+dirs = "6"
+async-channel = "2"
+futures = "0.3"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+regex = "1"

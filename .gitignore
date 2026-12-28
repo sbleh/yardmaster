@@ -1,0 +1,6 @@
+/target
+*.png
+!docs/**/*.png
+!assets/**/*.png
+/.claude/
+/dist/

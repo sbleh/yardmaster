@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["crates/ym-core", "crates/ym-git", "crates/ym-graph", "crates/ym-app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+ym-core = { path = "crates/ym-core" }
+ym-git = { path = "crates/ym-git" }
+ym-graph = { path = "crates/ym-graph" }
+gpui-kit = "0.12.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+log = "0.4"
+env_logger = "0.11"
+tempfile = "3"
+notify = "9"
+ignore = "0.4"
+
+[profile.dev.package."*"]
+opt-level = 2

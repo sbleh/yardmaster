@@ -1,0 +1,9 @@
+[package]
+name = "ym-graph"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Lane layout and edge geometry for the commit graph. Pure, no I/O."
+
+[dependencies]
+ym-core.workspace = true
