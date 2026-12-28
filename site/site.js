@@ -3,6 +3,21 @@
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   if (!mac) for (const k of document.querySelectorAll('[data-mod]')) k.textContent = 'Ctrl';
 
+  // Dark by default; the choice is remembered (applied early by an inline script)
+  const root = document.documentElement, themeBtn = document.getElementById('theme');
+  const label = () => {
+    const light = root.dataset.theme === 'light', t = `Switch to ${light ? 'dark' : 'light'} mode`;
+    themeBtn.setAttribute('aria-label', t); themeBtn.title = t;
+    document.querySelector('meta[name=theme-color]').content = light ? '#ffffff' : '#0b0c0e';
+  };
+  themeBtn.onclick = () => {
+    const light = root.dataset.theme !== 'light';
+    if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+    try { localStorage.theme = light ? 'light' : 'dark'; } catch {}
+    label();
+  };
+  label();
+
   // Copy buttons
   for (const box of document.querySelectorAll('.code')) {
     const b = document.createElement('button');
@@ -49,7 +64,7 @@
   // The yard: dev → staging → main, promoted one step at a time
   const yard = document.getElementById('yard');
   if (yard) {
-    const NAMES = ['main', 'staging', 'dev'], Y = [46, 146, 246];
+    const NAMES = ['main', 'staging', 'dev'], Y = [30, 104, 178];
     const start = () => ({
       // slot = position along the line; from = [track, slot] of the merged tip
       nodes: [{ t: 2, s: 0 }, { t: 2, s: 1 }, { t: 1, s: 2, from: [2, 1] }, { t: 0, s: 3, from: [1, 2] }, { t: 2, s: 3 }, { t: 2, s: 4 }, { t: 2, s: 5 }],
@@ -57,7 +72,7 @@
     });
     let st = start();
     yard.innerHTML = `<svg role="img" aria-labelledby="yard-t"><title id="yard-t"></title></svg>
-      <div class="yard-ui"><div class="btns"><button class="btn solid" id="y-staging" type="button"><span>Merge dev into staging</span></button><button class="btn solid" id="y-main" type="button"><span>Merge staging into main</span></button><button class="btn ghost" id="y-commit" type="button"><span>Commit to dev</span></button></div>
+      <div class="yard-ui"><div class="btns"><button class="btn" id="y-staging" type="button">Merge dev into staging</button><button class="btn" id="y-main" type="button">Merge staging into main</button><button class="btn" id="y-commit" type="button">Commit to dev</button></div>
       <pre class="log" id="y-log" aria-live="polite"></pre></div>`;
     const svg = yard.querySelector('svg'), log = yard.querySelector('#y-log');
     const [bS, bM, bC] = ['y-staging', 'y-main', 'y-commit'].map(i => document.getElementById(i));
@@ -65,7 +80,7 @@
     const status = t => t === 0 ? 'production' : st.ahead[t] ? `${plural(st.ahead[t])} ahead of ${NAMES[t - 1]}` : `level with ${NAMES[t - 1]}`;
 
     const draw = () => {
-      const small = innerWidth <= 680, W = small ? 620 : 1160, H = 292;
+      const small = innerWidth <= 680, W = small ? 620 : 1160, H = 212;
       const left = small ? 300 : 260, gap = small ? 62 : 92, x0 = left + 46;
       const last = Math.max(...st.nodes.map(n => n.s));
       const shift = Math.max(0, x0 + last * gap - (W - 48));
@@ -74,18 +89,17 @@
       let dim = '', lit = '', links = '', nodes = '', text = '';
       NAMES.forEach((n, t) => {
         const tip = Math.max(...st.nodes.filter(k => k.t === t).map(k => k.s));
-        const c = t === 0 ? '#fff' : '#beb4ff';
-        dim += `<path class="rail" stroke="#6d5cf0" d="M${left - 40} ${Y[t]}H${W + 1400}"/>`;
-        lit += `<path class="rail" stroke="${c}" d="M${left - 40} ${Y[t]}H${X(tip)}"/>`;
-        text += `<text x="0" y="${Y[t] + 1}">${n}</text><text class="sub" x="0" y="${Y[t] + 25}">${status(t)}</text>`;
+        dim += `<path class="rail rest" d="M${left - 40} ${Y[t]}H${W + 1400}"/>`;
+        lit += `<path class="rail lit t${t}" d="M${left - 40} ${Y[t]}H${X(tip)}"/>`;
+        text += `<text x="0" y="${Y[t] + (small ? 2 : 0)}">${n}</text><text class="sub" x="0" y="${Y[t] + (small ? 28 : 21)}">${status(t)}</text>`;
       });
       for (const n of st.nodes) {
         const fresh = st.fresh === n, x = X(n.s);
         if (n.from) {
-          const xa = X(n.from[1]), ya = Y[n.from[0]], yb = Y[n.t], r = 50;
-          links += `<path class="rail link${fresh ? '' : ' on'}" pathLength="1" stroke="#fff" d="M${xa} ${ya}H${Math.max(xa, x - r - 34)}C${x - 34} ${ya} ${x - 58} ${yb} ${x} ${yb}"/>`;
+          const xa = X(n.from[1]), ya = Y[n.from[0]], yb = Y[n.t], r = 40;
+          links += `<path class="rail link t${n.from[0]}${fresh ? '' : ' on'}" pathLength="1" d="M${xa} ${ya}H${Math.max(xa, x - r - 34)}C${x - 34} ${ya} ${x - 58} ${yb} ${x} ${yb}"/>`;
         }
-        nodes += `<circle class="node pop${fresh ? '' : ' on'}" cx="${x}" cy="${Y[n.t]}" r="${n.from ? 17 : 13}" fill="#fff"/>`;
+        nodes += `<circle class="node${n.from ? ' merge' : ''} t${n.t} pop${fresh ? '' : ' on'}" cx="${x}" cy="${Y[n.t]}" r="${small ? 9 : 6}"/>`;
       }
       svg.innerHTML = `<title id="yard-t">${NAMES.map((n, t) => `${n}: ${status(t)}`).join('. ')}</title>
         <clipPath id="yc"><rect x="${left - 14}" y="0" width="${W + 1400}" height="${H}"/></clipPath><g clip-path="url(#yc)">${dim}${lit}${links}${nodes}</g>${text}`;
