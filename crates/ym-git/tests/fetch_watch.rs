@@ -80,8 +80,10 @@ fn watch(r: &TestRepo, debounce: Duration) -> (RepoWatcher, Log) {
         Box::new(move |k| l2.lock().unwrap().push((Instant::now(), k))),
     )
     .unwrap();
-    // Let the backend register its watches.
-    std::thread::sleep(Duration::from_millis(150));
+    // Let the backend register its watches. macOS can also still report writes
+    // from just before the watch started; let those pass and forget them.
+    std::thread::sleep(debounce + Duration::from_millis(400));
+    log.lock().unwrap().clear();
     (w, log)
 }
 

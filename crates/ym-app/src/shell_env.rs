@@ -58,7 +58,7 @@ fn login_shell_path(shell: &str, timeout: Duration) -> Option<String> {
     Some(rest[..rest.find(MARKER)?].to_string())
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     #[::core::prelude::v1::test]
     fn reads_path_from_shell() {
