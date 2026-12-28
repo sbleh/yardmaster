@@ -86,7 +86,7 @@ pub fn render(ws: &mut Workspace, _window: &mut Window, cx: &mut Context<Workspa
             .gap_1p5()
             .text_sm()
             .font_weight(FontWeight::SEMIBOLD)
-            .child(img(logo()).size(px(18.)).flex_shrink_0())
+            .child(img(logo()).size(px(16.)).flex_shrink_0())
             .child("Yardmaster"),
     );
 
@@ -111,13 +111,13 @@ pub fn render(ws: &mut Workspace, _window: &mut Window, cx: &mut Context<Workspa
         .into_any_element()
 }
 
-/// The app icon, embedded (64 px, drawn at 18 px for sharp HiDPI rendering).
-fn logo() -> std::sync::Arc<Image> {
+/// The app icon, embedded (256 px, for sharp HiDPI rendering in the title bar and on the welcome page).
+pub(super) fn logo() -> std::sync::Arc<Image> {
     static LOGO: std::sync::OnceLock<std::sync::Arc<Image>> = std::sync::OnceLock::new();
     LOGO.get_or_init(|| {
         std::sync::Arc::new(Image::from_bytes(
             ImageFormat::Png,
-            include_bytes!("../../../../assets/icon/logo-64.png").to_vec(),
+            include_bytes!("../../../../assets/icon/logo-256.png").to_vec(),
         ))
     })
     .clone()

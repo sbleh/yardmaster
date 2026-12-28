@@ -25,16 +25,7 @@ pub fn render(cx: &App) -> impl IntoElement {
     let t = cx.theme();
     let shortcut = keymap::kbd_for(&AddRepository, cx);
     centered()
-        .child(
-            div()
-                .size(px(72.))
-                .rounded(px(18.))
-                .bg(t.primary.opacity(0.12))
-                .flex()
-                .items_center()
-                .justify_center()
-                .child(icon(Lucide::GitFork).size(px(34.)).text_color(t.primary)),
-        )
+        .child(img(super::title_bar::logo()).size(px(76.)))
         .child(
             div()
                 .mt_2()
