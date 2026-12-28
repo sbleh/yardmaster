@@ -191,7 +191,13 @@ pub fn load_pull_requests(repo: &Repo) -> Result<(GithubRepo, Vec<PullRequest>),
 
 /// `gh api <path>` → JSON.
 fn gh_api(repo: &Repo, path: &str) -> Result<Value, PrError> {
-    let out = Command::new("gh")
+    let mut cmd = Command::new("gh");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    let out = cmd
         .args(["api", "-H", "Accept: application/vnd.github+json", path])
         .current_dir(repo.root())
         .env("GH_PROMPT_DISABLED", "1")

@@ -5,7 +5,7 @@
 //!   release, downloads the new version, verifies its EdDSA signature against
 //!   the public key in Info.plist (and the Apple code signature), installs it
 //!   and relaunches the app.
-//! * Everything else (Linux, copies built from source) asks the GitHub API
+//! * Everything else (Homebrew, Linux, Windows, copies built from source) asks the GitHub API
 //!   for the latest release and shows a notification with a link.
 //!
 //! Both honour Settings → Appearance → "Check for updates automatically".
@@ -30,7 +30,7 @@ struct UpdateNote;
 /// Start automatic checks for the window.
 pub fn init(window: &mut Window, cx: &mut App) {
     #[cfg(target_os = "macos")]
-    if sparkle::start(Settings::get(cx).updates.check_automatically) {
+    if !from_homebrew() && sparkle::start(Settings::get(cx).updates.check_automatically) {
         cx.observe_global::<Settings>(|cx| {
             sparkle::set_automatic(Settings::get(cx).updates.check_automatically)
         })
@@ -93,9 +93,21 @@ pub fn check_now(window: &mut Window, cx: &mut App) {
         .detach();
 }
 
+/// Installed by Homebrew, which then also does the updating.
+fn from_homebrew() -> bool {
+    std::env::current_exe()
+        .and_then(|p| p.canonicalize())
+        .is_ok_and(|p| p.components().any(|c| c.as_os_str() == "Cellar"))
+}
+
 fn announce(version: &str, window: &mut Window, cx: &mut App) {
+    let how = if from_homebrew() {
+        format!("You have {VERSION}. Update with: brew upgrade yardmaster")
+    } else {
+        format!("You have {VERSION}.")
+    };
     window.push_notification(
-        Notification::info(format!("You have {VERSION}."))
+        Notification::info(how)
             .title(format!("Yardmaster {version} is available"))
             .id::<UpdateNote>()
             .action(|_, _, _| {

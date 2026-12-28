@@ -1,6 +1,6 @@
 # Publishes site/ (landing page and docs) to https://getyardmaster.dev.
-# Needs Settings → Pages → Source: "GitHub Actions" once; until then the job
-# is skipped instead of failing.
+# The page links to downloads and the Homebrew formula, so it waits for the first
+# release; the Release workflow starts it after publishing.
 name: Site
 
 on:
@@ -27,9 +27,18 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - id: released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then echo "yes=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Nothing released yet, so the website stays as it is"; fi
       - uses: actions/configure-pages@v5
+        if: steps.released.outputs.yes
       - uses: actions/upload-pages-artifact@v3
+        if: steps.released.outputs.yes
         with:
           path: site
       - id: deploy
+        if: steps.released.outputs.yes
         uses: actions/deploy-pages@v4

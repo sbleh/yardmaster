@@ -10,6 +10,9 @@
 //! * `details`      — commit details panel + diff viewer.
 //! * `git_actions`  — dialogs and progress/error UI for git actions.
 
+// Release builds on Windows are a GUI program: no console window.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod actions;
 mod board_view;
 mod details;

@@ -1,12 +1,21 @@
 # Push a tag like v0.2.0 to publish a release (see RELEASING.md).
-# Run it by hand ("Run workflow") for a dry run: the same builds, unsigned,
-# with throw-away update keys, and nothing is published.
+# Run it by hand ("Run workflow") for a dry run: the same builds and checks,
+# nothing is published.
+#
+# macOS ships through Homebrew without an Apple certificate. Once the signing
+# secrets exist (scripts/macos/setup-release.sh), a release also contains a
+# notarized DMG that updates itself with Sparkle.
 name: Release
 
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
   workflow_dispatch:
+    inputs:
+      sparkle:
+        description: Also build the DMG and the update feed, with a throw-away key
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,12 +56,13 @@ jobs:
 
       - name: Import the signing certificate
         if: env.RELEASE == 'true'
+        id: cert
         env:
           P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
           P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
           NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
         run: |
-          [[ -n "$P12" && -n "$NOTARY_KEY_P8" ]] || { echo "::error::Signing secrets are missing; run scripts/macos/setup-release.sh once (RELEASING.md)"; exit 1; }
+          [[ -n "$P12" && -n "$NOTARY_KEY_P8" ]] || { echo "::notice::No signing secrets: Homebrew only, no DMG"; exit 0; }
           [[ -s packaging/sparkle-public-key.txt ]] || { echo "::error::packaging/sparkle-public-key.txt is missing"; exit 1; }
           kc="$RUNNER_TEMP/signing.keychain-db"; pw=$(openssl rand -hex 24)
           security create-keychain -p "$pw" "$kc"
@@ -68,10 +78,12 @@ jobs:
           echo "SIGN_IDENTITY=$id" >> "$GITHUB_ENV"
           (umask 077; printf '%s' "$NOTARY_KEY_P8" > "$RUNNER_TEMP/notary.p8")
           echo "NOTARY_KEY=$RUNNER_TEMP/notary.p8" >> "$GITHUB_ENV"
+          echo "DMG=true" >> "$GITHUB_ENV"
 
       - name: Throw-away update key (dry run)
-        if: env.RELEASE != 'true'
+        if: env.RELEASE != 'true' && inputs.sparkle
         run: |
+          echo "DMG=true" >> "$GITHUB_ENV"
           openssl=$(brew --prefix openssl@3)/bin/openssl
           head -c 32 /dev/urandom > "$RUNNER_TEMP/seed"
           base64 < "$RUNNER_TEMP/seed" | tr -d '\n' > "$RUNNER_TEMP/dry-run.key"
@@ -83,9 +95,17 @@ jobs:
         env:
           NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
           NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
-        run: scripts/macos/build-dmg.sh
+        run: |
+          [[ "${DMG:-}" == true ]] || { export SKIP_DMG=1; unset NOTARY_KEY_ID NOTARY_ISSUER_ID; }
+          scripts/macos/build-dmg.sh
+          cp LICENSE README.md dist/
+          COPYFILE_DISABLE=1 tar -C dist -czf dist/yardmaster-macos.tar.gz Yardmaster.app LICENSE README.md
+
+      - name: Install with Homebrew and start
+        run: scripts/macos/test-formula.sh "$VERSION"
 
       - name: The app starts and loads Sparkle
+        if: env.DMG == 'true'
         run: |
           app=dist/Yardmaster.app
           plutil -p "$app/Contents/Info.plist"
@@ -99,6 +119,7 @@ jobs:
           grep -q "updates: Sparkle started" app.log && [[ $alive == yes ]]
 
       - name: Appcast
+        if: env.DMG == 'true'
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: |
@@ -135,9 +156,16 @@ jobs:
         with:
           name: macos
           path: |
+            dist/yardmaster-macos.tar.gz
             dist/*.dmg
             dist/appcast.xml
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-macos
+          path: dist/screenshot-macos.png
+          if-no-files-found: ignore
 
       - name: Remove the keys
         if: always()
@@ -169,12 +197,40 @@ jobs:
           path: dist/*.tar.gz
           if-no-files-found: error
 
+  windows:
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      - run: scripts/windows/package.ps1
+        shell: pwsh
+      - name: The app starts and shows a repository
+        run: scripts/windows/smoke.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-windows
+          path: |
+            dist/screenshot-windows.png
+            dist/stderr.txt
+          if-no-files-found: ignore
+
   publish:
-    needs: [version, macos, linux]
+    needs: [version, macos, linux, windows]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write # start the website deployment
     env:
       VERSION: ${{ needs.version.outputs.version }}
       GH_TOKEN: ${{ github.token }}
@@ -184,21 +240,29 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
       - uses: actions/download-artifact@v4
         with:
-          path: release
-          merge-multiple: true
+          path: artifacts
+      - run: |
+          rm -rf artifacts/screenshot-*
+          mkdir release && find artifacts -type f -exec mv {} release/ \;
+          ls -l release
+      - name: Write the Homebrew formula
+        run: |
+          mkdir -p Formula
+          packaging/formula.sh "$VERSION" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/yardmaster-macos.tar.gz" \
+            "$(sha256sum release/yardmaster-macos.tar.gz | cut -d' ' -f1)" > Formula/yardmaster.rb
       - name: Publish the release
         run: |
           cd release
-          sha256sum *.dmg *.tar.gz > SHA256SUMS
+          sha256sum -- * > SHA256SUMS
           # All files first, then visible: "latest" never points at half a release.
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "Yardmaster $VERSION" --generate-notes *
           gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
-      - name: Update the Homebrew cask
+      - name: Publish the formula and the website
         run: |
-          sha=$(sha256sum "release/Yardmaster-$VERSION.dmg" | cut -d' ' -f1)
-          sed "s/@VERSION@/$VERSION/; s/@SHA256@/$sha/" packaging/yardmaster.rb.in > Casks/yardmaster.rb
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/yardmaster.rb
-          git commit -m "Homebrew cask: Yardmaster $VERSION" && git push
+          git add Formula/yardmaster.rb
+          git commit -m "Homebrew formula: Yardmaster $VERSION" && git push
+          gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref "${{ github.event.repository.default_branch }}"

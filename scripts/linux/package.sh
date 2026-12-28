@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Build dist/yardmaster-<version>-linux-<arch>.tar.gz: the binary, a desktop
+# Build dist/yardmaster-linux-<arch>.tar.gz: the binary, a desktop
 # entry, the icon and an installer for ~/.local.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd); cd "$root"
-version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
-name="yardmaster-$version-linux-$(uname -m)"
+name="yardmaster-linux-$(uname -m)"
 cargo build --release --locked -p ym-app
 out="dist/$name"; rm -rf "$out"; mkdir -p "$out"
 install -m755 target/release/yardmaster "$out/"
