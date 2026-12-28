@@ -11,13 +11,15 @@
    git push origin master v0.2.0
    ```
 
-The [Release workflow](.github/workflows/release.yml) then builds a universal macOS app, signs and notarizes it, builds Linux archives for x86_64 and arm64, publishes a GitHub release with generated notes, and updates the Homebrew cask.
+The [Release workflow](.github/workflows/release.yml) then builds and starts the app on macOS and Windows, packages it for macOS, Windows and Linux (x86_64 and arm64), publishes a GitHub release with generated notes, updates the Homebrew formula in `Formula/`, and publishes the website.
 
-- **macOS users** get the update inside the app. Sparkle reads `appcast.xml` from the latest release.
-- **Linux users** and people who built it themselves see a notification that links to the release.
-- **Homebrew users** can also run `brew upgrade`.
+No Apple account is needed for this. macOS users install through Homebrew and update with `brew upgrade yardmaster`; everyone else sees a notification in the app that links to the new release.
 
-To try the pipeline without publishing, open Actions → Release → **Run workflow**. That builds everything unsigned, with a throw-away update key, and uploads the files to the run.
+To try the pipeline without publishing, open Actions → Release → **Run workflow**. The files and screenshots are attached to the run.
+
+# Optional: a signed macOS download
+
+With an Apple certificate, each release also contains a notarized DMG that opens without a warning and updates itself with Sparkle. The workflow does this as soon as the secrets below exist.
 
 ## One-time setup
 

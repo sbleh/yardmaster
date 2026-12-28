@@ -95,7 +95,8 @@ kbd{display:inline-block;min-width:25px;text-align:center;font-size:12.5px;font-
 .split.start{align-items:start} .term{margin-top:0}
 .tabs{display:flex;padding:0 10px;border-bottom:1px solid var(--line)} .tabs button{min-height:46px;padding:0 14px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--ink-2);font-size:14.5px;font-weight:500;cursor:pointer} .tabs button:hover{color:var(--ink)} .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
 .tab>p{padding:15px 20px;font-size:14.5px;color:var(--ink-2);border-bottom:1px solid var(--line)}
-.code{position:relative} .code pre{margin:0;padding:18px 84px 18px 20px;background:var(--bg);overflow-x:auto;font-size:13.5px;line-height:1.75}
+.tab>.after{border:0;border-top:1px solid var(--line)} .tab b{font-weight:500;color:var(--ink)} .get{padding:22px 20px;background:var(--bg)}
+.code .wrapped{white-space:pre-wrap;overflow-wrap:anywhere} .code{position:relative} .code pre{margin:0;padding:18px 84px 18px 20px;background:var(--bg);overflow-x:auto;font-size:13.5px;line-height:1.75}
 .copy{position:absolute;right:10px;top:10px;min-height:32px;padding:0 11px;font-size:13px;font-weight:500;border-radius:6px;border:1px solid var(--line-2);background:var(--raised);color:var(--ink);cursor:pointer} .copy:hover{background:var(--hover)}
 
 /* open source */

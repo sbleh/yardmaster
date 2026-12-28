@@ -11,7 +11,7 @@
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b0c0e">
 <script>try{if(localStorage.theme==="light")document.documentElement.dataset.theme="light"}catch{}</script>
-<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -27,20 +27,21 @@
   <a class="btn solid opt" href="/#install">Install</a>
 </div></header>
 <div class="docs">
-<nav class="toc" aria-label="On this page"><ol><li><a href="#install">Install</a></li><li><a href="#first-steps">First steps</a></li><li><a href="#board">The board</a></li><li><a href="#pull-requests">Pull requests</a></li><li><a href="#graph">The commit graph</a></li><li><a href="#branch-order">Branch order</a></li><li><a href="#filter">Branch filter</a></li><li><a href="#many-repositories">Submodules and many repositories</a></li><li><a href="#shortcuts">Shortcuts</a></li><li><a href="#settings">Settings and privacy</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
+<nav class="toc" aria-label="On this page"><ol><li><a href="#install">Install</a></li><li><a href="#build">Build from source</a></li><li><a href="#first-steps">First steps</a></li><li><a href="#board">The board</a></li><li><a href="#pull-requests">Pull requests</a></li><li><a href="#graph">The commit graph</a></li><li><a href="#branch-order">Branch order</a></li><li><a href="#filter">Branch filter</a></li><li><a href="#many-repositories">Submodules and many repositories</a></li><li><a href="#shortcuts">Shortcuts</a></li><li><a href="#settings">Settings and privacy</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
 <main class="doc" id="main"><h1>Docs</h1><p class="lede">Everything you need to use Yardmaster, on one page.</p>
-<h2 id="install"><a href="#install">Install</a></h2><p>There are no prebuilt downloads yet, so you build Yardmaster once from source. You need:</p>
-<ul><li><b>git</b> on your <code>PATH</code>.</li><li><b>Rust</b> from <a href="https://rustup.rs">rustup.rs</a>. The right version installs itself on the first build.</li><li>On <b>macOS</b>, the command line tools: <code>xcode-select --install</code>.</li><li>On <b>Linux</b>, a Vulkan driver and a few libraries, listed below for Debian and Ubuntu.</li></ul>
-<h3>macOS</h3><div class="code"><pre tabindex="0"><code>git clone https://github.com/sbleh/yardmaster.git
-cd yardmaster
-scripts/macos/build-dmg.sh</code></pre></div><p>This creates <code>dist/Yardmaster.app</code>. Drag it to Applications. An app you built on your own Mac opens normally; on someone else’s, macOS blocks it because it isn’t notarized. They can allow it under System Settings → Privacy &amp; Security.</p>
-<h3>Linux</h3><div class="code"><pre tabindex="0"><code>sudo apt install build-essential libxkbcommon-dev libxkbcommon-x11-dev \
+<h2 id="install"><a href="#install">Install</a></h2><p>Yardmaster uses the <b>git</b> on your computer, so install that first if you don’t have it.</p>
+<h3>macOS</h3><div class="code"><pre tabindex="0"><code>brew tap sbleh/yardmaster https://github.com/sbleh/yardmaster
+brew install sbleh/yardmaster/yardmaster</code></pre></div><p>Run <code>yardmaster</code> to open it. To have it in your Applications folder too:</p><div class="code"><pre tabindex="0"><code>ln -sfn "$(brew --prefix)/opt/yardmaster/Yardmaster.app" /Applications/Yardmaster.app</code></pre></div><p>Update with <code>brew upgrade yardmaster</code>.</p>
+<h3>Linux</h3><div class="code"><pre class="wrapped" tabindex="0"><code>curl -L https://github.com/sbleh/yardmaster/releases/latest/download/yardmaster-linux-$(uname -m).tar.gz | tar xz
+yardmaster-linux-$(uname -m)/install.sh</code></pre></div><p>This installs to <code>~/.local</code> and adds a menu entry. Run the same commands again to update. You need a Vulkan driver, such as <code class="nb">mesa-vulkan-drivers</code> on Debian and Ubuntu, and glibc 2.35 or newer.</p>
+<h3>Windows</h3><p><a href="https://github.com/sbleh/yardmaster/releases/latest/download/yardmaster-windows-x86_64.zip">Download the zip</a>, unpack it and start <code>yardmaster.exe</code>. The program isn’t signed yet, so SmartScreen may step in: choose <b>More info</b>, then <b>Run anyway</b>. To update, replace the file with the one from the new zip. Windows support is new, so please <a href="https://github.com/sbleh/yardmaster/issues">report</a> what doesn’t work.</p>
+<h2 id="build"><a href="#build">Build from source</a></h2><p>You need git and Rust from <a href="https://rustup.rs">rustup.rs</a>. The right Rust version installs itself, and the first build takes a few minutes.</p>
+<ul><li><b>macOS:</b> also the command line tools, <code>xcode-select --install</code>.</li><li><b>Windows:</b> also the Visual Studio Build Tools with “Desktop development with C++”.</li><li><b>Linux:</b> also these packages, here for Debian and Ubuntu:</li></ul><div class="code"><pre tabindex="0"><code>sudo apt install build-essential libxkbcommon-dev libxkbcommon-x11-dev \
   libwayland-dev libx11-xcb-dev libxcb1-dev libvulkan-dev \
-  libfontconfig-dev libfreetype-dev libssl-dev mesa-vulkan-drivers
-git clone https://github.com/sbleh/yardmaster.git
+  libfontconfig-dev libfreetype-dev libssl-dev mesa-vulkan-drivers</code></pre></div><p>Then, on every system:</p><div class="code"><pre tabindex="0"><code>git clone https://github.com/sbleh/yardmaster.git
 cd yardmaster
 cargo install --path crates/ym-app
-yardmaster</code></pre></div><p>Windows should build with the Visual Studio Build Tools and <code>cargo run --release</code>, but nobody has tested it yet.</p><h2 id="first-steps"><a href="#first-steps">First steps</a></h2><ol><li><b>Add your repositories.</b> Drop folders onto the window or press <kbd data-mod>⌘</kbd> <kbd>O</kbd>. Submodules appear under their repository by themselves.</li>
+yardmaster</code></pre></div><p>On macOS, <code>scripts/macos/build-dmg.sh</code> builds a proper app in <code>dist/</code> instead.</p><h2 id="first-steps"><a href="#first-steps">First steps</a></h2><ol><li><b>Add your repositories.</b> Drop folders onto the window or press <kbd data-mod>⌘</kbd> <kbd>O</kbd>. Submodules appear under their repository by themselves.</li>
 <li><b>Connect GitHub</b> if you want pull requests on the board: install the <a href="https://cli.github.com">GitHub CLI</a> and run <code class="nb">gh auth login</code>.</li>
 <li><b>Check the base branch.</b> The board compares every branch with the repository’s default branch, which Yardmaster detects. If it’s wrong, right-click the repository and choose <b>Set Default Branch…</b></li>
 <li><b>Check the branch order.</b> Under Settings → Repositories, list your long-lived branches with production first, for example main, staging, dev.</li></ol><h2 id="board"><a href="#board">The board</a></h2><p>The top row holds your long-lived branches. Every other branch is a card in one of four columns:</p>
@@ -67,6 +68,6 @@ yardmaster</code></pre></div><p>Windows should build with the Visual Studio Buil
   <a class="brand" href="/"><svg aria-hidden="true"><use href="#tile"/></svg><span>Yardmaster</span></a><a href="/docs/">Docs</a><a href="https://github.com/sbleh/yardmaster">GitHub</a><a href="https://github.com/sbleh/yardmaster/releases">Releases</a><a href="https://github.com/sbleh/yardmaster/issues">Issues</a><a href="https://github.com/sbleh/yardmaster/blob/master/SECURITY.md">Security</a>
   <p class="legal">Screenshots show a sample project. Yardmaster is an independent project and isn’t affiliated with Git or GitHub.</p>
 </div></footer>
-<script src="/site.js?v=2" defer></script>
+<script src="/site.js?v=3" defer></script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 // Small progressive enhancements; every page reads fine without them.
 {
-  const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const ua = navigator.userAgent, phone = /iPhone|iPad|Android|Mobile/.test(ua);
+  const os = /Windows/.test(ua) ? 'win' : /Mac|iPhone|iPad/.test(ua) ? 'mac' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'mac';
+  const mac = os === 'mac' && !/Android/.test(ua);
   if (!mac) for (const k of document.querySelectorAll('[data-mod]')) k.textContent = 'Ctrl';
 
   // Dark by default; the choice is remembered (applied early by an inline script)
@@ -47,7 +49,9 @@
       if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); }
     };
   });
-  if (tabs.length) pick(tabs[mac ? 0 : /Win/.test(navigator.platform) ? 2 : /Linux/.test(navigator.platform) && !/Android/.test(navigator.userAgent) ? 1 : 0]);
+  if (tabs.length) pick(document.getElementById('t-' + os));
+  const get = document.getElementById('get');
+  if (get && !phone) get.textContent = { mac: 'Install on macOS', linux: 'Install on Linux', win: 'Install on Windows' }[os];
 
   // Docs: mark the section being read
   const links = [...document.querySelectorAll('.toc a')];

@@ -51,8 +51,26 @@ submodules, and keeps the full commit graph one keystroke away.
 
 ## Install
 
-There are no prebuilt releases yet; build it from source (a few minutes the
-first time).
+**macOS**, with [Homebrew](https://brew.sh):
+
+```bash
+brew tap sbleh/yardmaster https://github.com/sbleh/yardmaster
+brew install sbleh/yardmaster/yardmaster
+```
+
+Then run `yardmaster`. Update with `brew upgrade yardmaster`.
+
+**Linux** (x86-64 and ARM; needs a Vulkan driver such as `mesa-vulkan-drivers`):
+
+```bash
+curl -L https://github.com/sbleh/yardmaster/releases/latest/download/yardmaster-linux-$(uname -m).tar.gz | tar xz
+yardmaster-linux-$(uname -m)/install.sh
+```
+
+**Windows** (new, please report problems): download
+[yardmaster-windows-x86_64.zip](https://github.com/sbleh/yardmaster/releases/latest/download/yardmaster-windows-x86_64.zip),
+unpack it and start `yardmaster.exe`. It isn't signed yet, so SmartScreen may
+ask: **More info** → **Run anyway**.
 
 ### Build from source
 

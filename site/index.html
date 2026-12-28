@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Yardmaster: see where every branch stands</title>
-<meta name="description" content="Open-source desktop app that puts the branches of all your git repositories on one board: owner, drift, pull request, checks, and what merges next. For macOS and Linux, built in Rust.">
+<meta name="description" content="Open-source desktop app that puts the branches of all your git repositories on one board: owner, drift, pull request, checks, and what merges next. For macOS, Linux and Windows, built in Rust.">
 <link rel="canonical" href="https://getyardmaster.dev/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getyardmaster.dev/">
@@ -18,8 +18,8 @@
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b0c0e">
 <script>try{if(localStorage.theme==="light")document.documentElement.dataset.theme="light"}catch{}</script>
-<link rel="stylesheet" href="/style.css?v=2">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Yardmaster","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux","url":"https://getyardmaster.dev/","license":"https://github.com/sbleh/yardmaster/blob/master/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Yardmaster","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://getyardmaster.dev/","license":"https://github.com/sbleh/yardmaster/blob/master/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -41,8 +41,8 @@
     <h1>See where every branch stands</h1>
     <div>
       <p class="lede">Coding agents open branches faster than anyone can track. Yardmaster puts them all on one board, across every repository: who owns each one, how far it has drifted, and what merges next.</p>
-      <div class="btns"><a class="btn solid" href="#install">Install Yardmaster</a><a class="btn" href="https://github.com/sbleh/yardmaster"><svg aria-hidden="true"><use href="#gh"/></svg>View on GitHub</a></div>
-      <p class="fine">Free and open source. For macOS and Linux.</p>
+      <div class="btns"><a class="btn solid" id="get" href="#install">Install Yardmaster</a><a class="btn" href="https://github.com/sbleh/yardmaster"><svg aria-hidden="true"><use href="#gh"/></svg>View on GitHub</a></div>
+      <p class="fine">Free and open source. For macOS, Linux and Windows.</p>
     </div>
   </div>
   <div class="shot crop"><img class="on-dark" fetchpriority="high" src="/img/board-dark-sm.webp" srcset="/img/board-dark-sm.webp 1440w,/img/board-dark.webp 2880w" sizes="(max-width:680px) 880px,min(1160px,92vw)" width="1440" height="740" alt="The Yardmaster board for a sample project. Long-lived branches dev, main and staging sit in a top row. Below, branch cards are sorted into Active, In review, Stale and Merged, each with owner, age, commits ahead and behind, and pull request state."><img class="on-light" loading="lazy" src="/img/board-light-sm.webp" srcset="/img/board-light-sm.webp 1440w,/img/board-light.webp 2880w" sizes="(max-width:680px) 880px,min(1160px,92vw)" width="1440" height="740" alt="The Yardmaster board for a sample project. Long-lived branches dev, main and staging sit in a top row. Below, branch cards are sorted into Active, In review, Stale and Merged, each with owner, age, commits ahead and behind, and pull request state."></div>
@@ -117,37 +117,31 @@
 <section class="band" id="install"><div class="wrap split start">
   <div>
     <h2>Install</h2>
-    <p class="lede">Yardmaster is at version 0.1, and for now you build it yourself. The first build takes a few minutes. You need git and Rust from <a href="https://rustup.rs">rustup.rs</a>.</p>
+    <p class="lede">Yardmaster is at version 0.1. It works with the git on your computer, so there’s no account and nothing to configure.</p>
     <p class="lede">To see pull requests on the board, also install the <a href="https://cli.github.com">GitHub CLI</a> and run <code class="nb">gh auth login</code>.</p>
+    <p class="lede">Prefer to compile it? <a href="/docs/#build">Build from source</a>.</p>
   </div>
   <div class="panel term">
     <div class="tabs" role="tablist" aria-label="Operating system">
       <button role="tab" id="t-mac" aria-controls="p-mac" aria-selected="true">macOS</button><button role="tab" id="t-linux" aria-controls="p-linux" aria-selected="false" tabindex="-1">Linux</button><button role="tab" id="t-win" aria-controls="p-win" aria-selected="false" tabindex="-1">Windows</button>
     </div>
     <div class="tab" role="tabpanel" id="p-mac" aria-labelledby="t-mac">
-      <p>Builds a universal app and a DMG in <code>dist/</code>. Full Xcode isn’t needed.</p>
-      <div class="code"><pre tabindex="0"><code>xcode-select --install
-git clone https://github.com/sbleh/yardmaster.git
-cd yardmaster
-scripts/macos/build-dmg.sh</code></pre></div>
+      <p>With <a href="https://brew.sh">Homebrew</a>, on Apple silicon and Intel Macs.</p>
+      <div class="code"><pre tabindex="0"><code>brew tap sbleh/yardmaster https://github.com/sbleh/yardmaster
+brew install sbleh/yardmaster/yardmaster</code></pre></div>
+      <p class="after">Then run <code class="nb">yardmaster</code> to open it. Update with <code class="nb">brew upgrade yardmaster</code>.</p>
     </div>
     <div class="tab" role="tabpanel" id="p-linux" aria-labelledby="t-linux" hidden>
-      <p>On Debian or Ubuntu. You also need a Vulkan driver, such as <code class="nb">mesa-vulkan-drivers</code>.</p>
-      <div class="code"><pre tabindex="0"><code>sudo apt install build-essential libxkbcommon-dev \
-  libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev \
-  libxcb1-dev libvulkan-dev libfontconfig-dev \
-  libfreetype-dev libssl-dev
-git clone https://github.com/sbleh/yardmaster.git
-cd yardmaster
-cargo install --path crates/ym-app</code></pre></div>
+      <p>For x86-64 and ARM. Installs for your user in <code>~/.local</code> and adds a menu entry.</p>
+      <div class="code"><pre class="wrapped" tabindex="0"><code>curl -L https://github.com/sbleh/yardmaster/releases/latest/download/yardmaster-linux-$(uname -m).tar.gz | tar xz
+yardmaster-linux-$(uname -m)/install.sh</code></pre></div>
+      <p class="after">You need a Vulkan driver, such as <code class="nb">mesa-vulkan-drivers</code>.</p>
     </div>
     <div class="tab" role="tabpanel" id="p-win" aria-labelledby="t-win" hidden>
-      <p>Windows is untested so far. It should build with the Visual Studio Build Tools (“Desktop development with C++”); if you try it, <a href="https://github.com/sbleh/yardmaster/issues">tell us how it went</a>.</p>
-      <div class="code"><pre tabindex="0"><code>git clone https://github.com/sbleh/yardmaster.git
-cd yardmaster
-cargo run --release</code></pre></div>
+      <p>Windows support is new. If something is off, <a href="https://github.com/sbleh/yardmaster/issues">please tell us</a>. You also need <a href="https://git-scm.com/download/win">Git for Windows</a>.</p>
+      <div class="get"><a class="btn solid" href="https://github.com/sbleh/yardmaster/releases/latest/download/yardmaster-windows-x86_64.zip">Download for Windows</a></div>
+      <p class="after">Unzip it and start <code class="nb">yardmaster.exe</code>. If SmartScreen steps in, choose <b>More info</b>, then <b>Run anyway</b>: the program isn’t signed yet.</p>
     </div>
-  
   </div>
 </div></section>
 
@@ -178,6 +172,6 @@ cargo run --release</code></pre></div>
   <a class="brand" href="/"><svg aria-hidden="true"><use href="#tile"/></svg><span>Yardmaster</span></a><a href="/docs/">Docs</a><a href="https://github.com/sbleh/yardmaster">GitHub</a><a href="https://github.com/sbleh/yardmaster/releases">Releases</a><a href="https://github.com/sbleh/yardmaster/issues">Issues</a><a href="https://github.com/sbleh/yardmaster/blob/master/SECURITY.md">Security</a>
   <p class="legal">Screenshots show a sample project. Yardmaster is an independent project and isn’t affiliated with Git or GitHub.</p>
 </div></footer>
-<script src="/site.js?v=2" defer></script>
+<script src="/site.js?v=3" defer></script>
 </body>
 </html>
