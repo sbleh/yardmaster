@@ -242,7 +242,11 @@ fn submodule_pointer_change_is_flagged() {
 #[test]
 fn special_paths() {
     let r = TestRepo::new();
-    let name = "dir with space/ünï cödé*[x].txt";
+    let name = if cfg!(windows) {
+        "dir with space/ünï cödé[x].txt" // `*` isn't allowed in file names
+    } else {
+        "dir with space/ünï cödé*[x].txt"
+    };
     r.write(name, "a\r\nb\r\n");
     r.git(&["add", "."]);
     let id = r.commit("special");
