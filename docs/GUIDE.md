@@ -19,7 +19,7 @@ All shortcuts are listed (and editable) in Settings → Keyboard and in the comm
 | Cmd/Ctrl+Shift+L | Pull |
 | Cmd/Ctrl+Alt+Shift+L (⌘⌥⇧L) | Pull incl. submodules (every submodule on a branch with an upstream) |
 | ⌃⌥⇧⌘L (macOS) / Ctrl+Alt+Shift+A | Pull all repositories, each incl. submodules (also the ↓ button next to *Fetch all* in the sidebar) |
-| c, Enter | Checkout selected (dialog: Alt+S also in submodules, Alt+R also in other repositories, Alt+T create tracking branches, Alt+D fall back to the default branch) |
+| c | Checkout selected (dialog: Alt+S also in submodules, Alt+R also in other repositories, Alt+T create tracking branches, Alt+D fall back to the default branch) |
 | Shift+C or Cmd/Ctrl+Alt+O (⌘⌥O) | Checkout selected incl. submodules |
 | Alt+C or Cmd/Ctrl+Alt+Shift+O (⌥C / ⌘⌥⇧O) | Checkout selected in all repositories (+ their submodules) |
 | Cmd/Ctrl+Alt+D (⌘⌥D) | Check out default branches (repository + submodules) |

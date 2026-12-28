@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://getyardmaster.dev/sitemap.xml

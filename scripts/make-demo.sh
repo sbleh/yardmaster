@@ -13,7 +13,7 @@ D=/tmp/ym-demo
 rm -rf "$D"
 mkdir -p "$D/bin"
 export GIT_CONFIG_GLOBAL="$D/gitconfig" GIT_CONFIG_NOSYSTEM=1
-printf '[init]\n\tdefaultBranch = main\n[commit]\n\tgpgsign = false\n' > "$GIT_CONFIG_GLOBAL"
+printf '[init]\n\tdefaultBranch = main\n[commit]\n\tgpgsign = false\n[protocol "file"]\n\tallow = always\n' > "$GIT_CONFIG_GLOBAL"
 
 now=$(date +%s)
 # commit <dir> <author> <email> <days ago> <message> [file]
@@ -41,9 +41,25 @@ C="Carol Diaz"; CE=carol@example.com
 V="Dave Kim"; VE=dave@example.com
 AI="Claude"; AIE=noreply@example.com
 
+# --- ui-kit (submodule of shop and api) ---------------------------------
+U=$D/ui-kit-src
+git init -q "$U"
+commit "$U" "$C" "$CE" 100 "chore: init ui kit" README.md
+for i in 1 2 3; do commit "$U" "$C" "$CE" $((80 - i * 15)) "feat: component $i" ui.txt; done
+branch "$U" alice/checkout-redesign main
+commit "$U" "$A" "$AE" 3 "feat: checkout stepper" ui.txt
+git -C "$U" checkout -q main
+git clone -q --bare "$U" "$D/ui-kit.git"
+rm -rf "$U"
+add_ui_kit() { # <dir>
+  git -C "$1" submodule --quiet add "$D/ui-kit.git" packages/ui-kit
+  git -C "$1/packages/ui-kit" checkout -q main
+}
+
 # --- shop ---------------------------------------------------------------
 S=$D/shop
 git init -q "$S"
+add_ui_kit "$S"
 commit "$S" "$A" "$AE" 120 "chore: project skeleton" README.md
 for i in $(seq 1 12); do commit "$S" "$B" "$BE" $((110 - i * 6)) "feat: catalogue step $i" src.txt; done
 branch "$S" staging main
@@ -100,10 +116,14 @@ echo "draft" >> "$S/checkout.txt"
 # --- api ----------------------------------------------------------------
 P=$D/api
 git init -q "$P"
+add_ui_kit "$P"
 commit "$P" "$V" "$VE" 60 "chore: init api" README.md
 for i in 1 2 3 4; do commit "$P" "$V" "$VE" $((50 - i * 8)) "feat: endpoint $i" api.txt; done
 branch "$P" dev main
 commit "$P" "$B" "$BE" 2 "feat: rate limits"
+branch "$P" alice/checkout-redesign dev
+commit "$P" "$A" "$AE" 2 "feat: checkout session endpoint"
+git -C "$P" checkout -q dev
 
 # --- demo pull requests (sample data) -----------------------------------
 sha() { git -C "$S" rev-parse "origin/$1"; }

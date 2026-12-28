@@ -2,8 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [master]
+    paths-ignore: [site/**, docs/**, "*.md"]
   pull_request:
+    paths-ignore: [site/**, docs/**, "*.md"]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +19,9 @@ env:
   CARGO_TERM_COLOR: always
   # Smaller target dirs on the runners; incremental builds don't pay off in CI.
   CARGO_INCREMENTAL: 0
+  # Debug info makes every test binary about 1 GB; linking several at once
+  # exhausts the Linux runner's memory.
+  CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
   fmt:
@@ -32,6 +37,7 @@ jobs:
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:

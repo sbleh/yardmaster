@@ -36,6 +36,9 @@ Thanks for helping! Bug reports, ideas and pull requests are all welcome.
 | `crates/ym-graph` | Lane layout and edge geometry of the commit graph (pure, heavily tested). |
 | `crates/ym-app` | The GPUI desktop app: workspace, branch board, graph view, dialogs, settings. |
 
+The website and its docs page are the plain HTML in `site/`; preview them with
+`python3 -m http.server -d site`. Pushing to `master` publishes them.
+
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Before you open a pull request

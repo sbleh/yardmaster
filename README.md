@@ -6,7 +6,8 @@
 
 <p align="center">
   <b>Every branch, every agent, one board.</b><br>
-  A fast, keyboard-first desktop app for managing git repositories in the age of AI agents.
+  A fast, keyboard-first desktop app for managing git repositories in the age of AI agents.<br><br>
+  <a href="https://getyardmaster.dev">Website</a> · <a href="https://getyardmaster.dev/docs/">Docs</a> · <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
 When agents write most of the commits, the interesting question is no longer

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yardmaster: see where every branch stands</title>
+<meta name="description" content="Open-source desktop app that puts the branches of all your git repositories on one board: owner, drift, pull request, checks, and what merges next. For macOS and Linux, built in Rust.">
+<link rel="canonical" href="https://getyardmaster.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getyardmaster.dev/">
+<meta property="og:title" content="Yardmaster: see where every branch stands">
+<meta property="og:description" content="An open-source branch board for all your git repositories, built for the age of coding agents.">
+<meta property="og:image" content="https://getyardmaster.dev/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Yardmaster: see where every branch stands">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4b37dc">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Yardmaster","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux","url":"https://getyardmaster.dev/","license":"https://github.com/sbleh/yardmaster/blob/master/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="110 110 804 804"><g fill="none" stroke-width="82" stroke-linecap="round"><path d="M150 150 352 352V560Q352 672 470 672H672" stroke="#beb4ff"/><path d="M352 352H555Q672 352 672 470V672L874 874" stroke="#fff"/></g><circle cx="352" cy="352" r="86" fill="#fff"/><circle cx="672" cy="672" r="86" fill="#fff"/></symbol>
+  <symbol id="gh" viewBox="0 0 16 16"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></symbol>
+</defs></svg>
+
+<header class="indigo top" style="background:none"><div class="wrap">
+  <a class="brand" href="/"><svg aria-hidden="true"><use href="#mark"/></svg><span>Yardmaster</span></a>
+  <nav class="nav" aria-label="Main"><a class="opt" href="#board">The board</a><a class="opt" href="#install">Install</a><a href="/docs/">Docs</a><a href="https://github.com/sbleh/yardmaster">GitHub</a></nav>
+</div></header>
+
+<main id="main">
+<section class="indigo hero">
+  <svg class="tracks" viewBox="0 0 1024 1024" aria-hidden="true">
+    <g fill="none" stroke="#3a28bd" stroke-width="68" transform="translate(0 20)"><path d="M-400-400 352 352V560Q352 672 470 672H672M352 352H555Q672 352 672 470V672L1700 1700"/></g>
+    <circle cx="352" cy="372" r="76" fill="#3a28bd"/><circle cx="672" cy="692" r="76" fill="#3a28bd"/>
+    <g fill="none" stroke-width="68"><path d="M-400-400 352 352V560Q352 672 470 672H672" stroke="#beb4ff"/><path d="M352 352H555Q672 352 672 470V672L1700 1700" stroke="#fff"/></g>
+    <circle cx="352" cy="352" r="76" fill="#fff"/><circle cx="672" cy="672" r="76" fill="#fff"/>
+  </svg>
+  <div class="wrap">
+    <h1>See where every branch stands</h1>
+    <p class="lede">Coding agents open branches faster than anyone can keep track of. Yardmaster puts them all on one board, across your repositories and submodules: who owns each one, how far it has drifted, whether its pull request is green, and what merges next.</p>
+    <div class="btns"><a class="btn solid" href="#install"><span>Install Yardmaster</span></a><a class="btn ghost" href="https://github.com/sbleh/yardmaster"><svg aria-hidden="true"><use href="#gh"/></svg><span>View on GitHub</span></a></div>
+    <p class="fine">Free and open source under the MIT license. Runs on macOS and Linux.</p>
+    <div class="shot"><picture>
+      <source media="(prefers-color-scheme:dark)" srcset="/img/board-dark-sm.webp 1440w,/img/board-dark.webp 2880w" sizes="(max-width:680px) 900px,min(1140px,90vw)">
+      <img src="/img/board-light-sm.webp" srcset="/img/board-light-sm.webp 1440w,/img/board-light.webp 2880w" sizes="(max-width:680px) 900px,min(1140px,90vw)" width="1440" height="740" fetchpriority="high" alt="The Yardmaster board for a sample project. Long-lived branches dev, main and staging sit in a top row. Below, branch cards are sorted into Active, In review, Stale and Merged, each with owner, age, commits ahead and behind, and pull request state.">
+    </picture></div>
+  </div>
+</section>
+
+<section class="band" id="board"><div class="wrap">
+  <h2>Everything you’d ask about a branch, on its card</h2>
+  <p class="lede">Commits were the unit of work when people wrote them one at a time. With agents, the useful question is the state of the branch.</p>
+  <div class="anatomy">
+    <div class="frag"><b>claude/fix-cart-rounding</b><span class="mut">fix(cart): round totals per line</span></div>
+    <p class="say"><b>What it is.</b> The branch and its latest commit message.</p>
+    <div class="frag"><span class="ava" aria-hidden="true">CD</span><span>carol</span><span class="mut">1 hour ago</span></div>
+    <p class="say"><b>Whose it is.</b> The person behind it, even when an agent wrote the commits: the pull request’s author first, then the branch prefix, then the committer.</p>
+    <div class="frag"><span class="pill">↑1</span><span class="pill">↓1 dev</span><span class="mut">only on the remote</span></div>
+    <p class="say"><b>How far it has drifted.</b> Commits it adds, commits it’s missing, and whether your local copy is in sync.</p>
+    <div class="frag rule"><b class="go">#143 Open</b><span class="mut">Round cart totals per line</span></div>
+    <p class="say"><b>Its pull request.</b> Open, draft, merged or closed, read through your own GitHub CLI login.</p>
+    <div class="frag last"><span class="warn">Checks running</span><span class="pill info">Review requested</span></div>
+    <p class="say"><b>What’s holding it up.</b> Checks and reviews, without opening a browser tab.</p>
+  </div>
+  <ul class="cols">
+    <li><h3 class="go"><span>Active</span></h3><p>New commits in the last two weeks. Drafts stay here.</p></li>
+    <li><h3 class="info"><span>In review</span></h3><p>An open pull request is waiting for someone.</p></li>
+    <li><h3 class="warn"><span>Stale</span></h3><p>Quiet for 14 days, or the pull request was closed. You set the limit.</p></li>
+    <li><h3 style="color:var(--ink-2)"><span>Merged</span></h3><p>Nothing left that isn’t in the base branch. Delete it locally, on the remote and in submodules at once.</p></li>
+  </ul>
+</div></section>
+
+<section class="indigo band" id="line"><div class="wrap">
+  <div class="yard-head"><h2>Move work up the line</h2><p class="lede" style="margin:0">Tell Yardmaster your order, say main, staging, dev. Every long-lived branch then gets one button that merges it into the next. Try it here; the commands are the ones the app runs.</p></div>
+  <div class="yard" id="yard"><noscript><p>This diagram needs JavaScript. In the app, “Merge into staging” checks out staging, updates it, merges dev, pushes, and returns you to your branch.</p></noscript></div>
+</div></section>
+
+<section class="band" id="graph"><div class="wrap">
+  <h2>The full graph is one shortcut away</h2>
+  <p class="lede">When you do need the commits, switch from board to graph. Long-lived branches keep their own fixed lanes on the left, so main is always where you left it.</p>
+  <div class="big-shot"><div class="shot" tabindex="0" role="region" aria-label="Commit graph screenshot"><picture>
+    <source media="(prefers-color-scheme:dark)" srcset="/img/graph-dark-sm.webp 1440w,/img/graph-dark.webp 2880w" sizes="(max-width:680px) 900px,min(1140px,90vw)">
+    <img loading="lazy" src="/img/graph-light-sm.webp" srcset="/img/graph-light-sm.webp 1440w,/img/graph-light.webp 2880w" sizes="(max-width:680px) 900px,min(1140px,90vw)" width="1440" height="900" alt="The commit graph with coloured lanes and branch labels, and below it the details of the selected commit with a file list and a diff.">
+  </picture></div></div>
+  <ul class="facts row">
+    <li><b>Read the change in place</b>Commit details, file tree and a syntax-highlighted diff, unified or side by side.</li>
+    <li><b>Show only what matters</b>Filter with patterns like <code>alice/*, !alice/old-*</code>, or hide what you don’t want to see.</li>
+    <li><b>Act from the same place</b>Merge, cherry-pick, revert, tag, stash and reset from the context menu.</li>
+  </ul>
+</div></section>
+
+<section class="band tint" id="repos"><div class="wrap split">
+  <div>
+    <h2>One checkout, every repository</h2>
+    <p class="lede">A feature rarely lives in one place. Check out a branch and Yardmaster looks for it in your submodules and other repositories, tells you what it will do, then does it.</p>
+    <ul class="facts">
+      <li><b>Back to normal in one step</b>Return every repository to its own default branch, even if one uses dev and another main.</li>
+      <li><b>Pull everything</b>One shortcut updates all repositories and their submodules, and reports what was skipped and why.</li>
+      <li><b>See what’s checked out where</b>The sidebar shows each submodule’s branch and warns when it’s out of step.</li>
+    </ul>
+  </div>
+  <picture class="plain"><source media="(prefers-color-scheme:dark)" srcset="/img/checkout-dark.webp"><img loading="lazy" src="/img/checkout-light.webp" width="1278" height="512" alt="Checkout dialog with options to also check out the branch in submodules and other repositories, and a preview listing what happens in each."></picture>
+</div></section>
+
+<section class="band" id="keys"><div class="wrap">
+  <h2>Your hands stay on the keyboard</h2>
+  <p class="lede">Every command has a shortcut, and you can change all of them.</p>
+  <dl class="keys">
+    <div><dt>Move between cards</dt><dd><kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></dd></div>
+    <div><dt>Check out a branch</dt><dd><kbd>Enter</kbd></dd></div>
+    <div><dt>Open the pull request</dt><dd><kbd>O</kbd></dd></div>
+    <div><dt>Merge into the next branch</dt><dd><kbd>Shift</kbd> <kbd>M</kbd></dd></div>
+    <div><dt>Show in the graph</dt><dd><kbd>G</kbd></dd></div>
+    <div><dt>Only my branches</dt><dd><kbd>M</kbd></dd></div>
+    <div><dt>Delete a branch</dt><dd><kbd>D</kbd></dd></div>
+    <div><dt>Switch repository</dt><dd><kbd data-mod>⌘</kbd> <kbd>1</kbd>–<kbd>9</kbd></dd></div>
+    <div><dt>Command palette</dt><dd><kbd data-mod>⌘</kbd> <kbd>Shift</kbd> <kbd>P</kbd></dd></div>
+  </dl>
+</div></section>
+
+<section class="band tint" id="install"><div class="wrap install">
+  <div>
+    <h2>Install</h2>
+    <p class="lede">Yardmaster is at version 0.1, and for now you build it yourself. The first build takes a few minutes. You need git and Rust from <a href="https://rustup.rs">rustup.rs</a>.</p>
+    <p class="lede">To see pull requests on the board, also install the <a href="https://cli.github.com">GitHub CLI</a> and run <code>gh auth login</code>.</p>
+  </div>
+  <div>
+    <div class="tabs" role="tablist" aria-label="Operating system">
+      <button role="tab" id="t-mac" aria-controls="p-mac" aria-selected="true">macOS</button><button role="tab" id="t-linux" aria-controls="p-linux" aria-selected="false" tabindex="-1">Linux</button><button role="tab" id="t-win" aria-controls="p-win" aria-selected="false" tabindex="-1">Windows</button>
+    </div>
+    <div class="panel" role="tabpanel" id="p-mac" aria-labelledby="t-mac">
+      <p>Builds a universal app and a DMG in <code>dist/</code>. Full Xcode isn’t needed.</p>
+      <div class="code"><pre tabindex="0"><code>xcode-select --install
+git clone https://github.com/sbleh/yardmaster.git
+cd yardmaster
+scripts/macos/build-dmg.sh</code></pre></div>
+    </div>
+    <div class="panel" role="tabpanel" id="p-linux" aria-labelledby="t-linux" hidden>
+      <p>On Debian or Ubuntu. You also need a Vulkan driver, such as <code>mesa-vulkan-drivers</code>.</p>
+      <div class="code"><pre tabindex="0"><code>sudo apt install build-essential libxkbcommon-dev \
+  libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev \
+  libxcb1-dev libvulkan-dev libfontconfig-dev \
+  libfreetype-dev libssl-dev
+git clone https://github.com/sbleh/yardmaster.git
+cd yardmaster
+cargo install --path crates/ym-app</code></pre></div>
+    </div>
+    <div class="panel" role="tabpanel" id="p-win" aria-labelledby="t-win" hidden>
+      <p>Windows is untested so far. It should build with the Visual Studio Build Tools (“Desktop development with C++”); if you try it, <a href="https://github.com/sbleh/yardmaster/issues">tell us how it went</a>.</p>
+      <div class="code"><pre tabindex="0"><code>git clone https://github.com/sbleh/yardmaster.git
+cd yardmaster
+cargo run --release</code></pre></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="indigo band" id="open-source"><div class="wrap">
+  <div class="oss">
+    <div>
+      <h2>Open source, and only your git</h2>
+      <p class="lede">Yardmaster runs the git already on your machine, so hooks, credentials and SSH keys work as they do in your terminal. There’s no account and no telemetry, and your settings are one JSON file you can read.</p>
+      <div class="btns"><a class="btn solid" href="https://github.com/sbleh/yardmaster"><svg aria-hidden="true"><use href="#gh"/></svg><span>Star it on GitHub</span></a><a class="btn ghost" href="https://github.com/sbleh/yardmaster/blob/master/CONTRIBUTING.md"><span>Contribute</span></a></div>
+    </div>
+    <dl class="crates">
+      <div><dt>ym-app</dt><dd>The desktop app, drawn on the GPU with GPUI.</dd></div>
+      <div><dt>ym-git</dt><dd>Everything that talks to git and GitHub, tested against real repositories.</dd></div>
+      <div><dt>ym-graph</dt><dd>Lane layout for the commit graph. Pure functions, checked on thousands of random histories.</dd></div>
+      <div><dt>ym-core</dt><dd>The small data model they share.</dd></div>
+    </dl>
+  </div>
+  <ul class="ways">
+    <li><a href="https://github.com/sbleh/yardmaster/issues/new">Report a bug</a><p>Something off? A screenshot and your git version help most.</p></li>
+    <li><a href="https://github.com/sbleh/yardmaster/blob/master/docs/ARCHITECTURE.md">Read the architecture</a><p>How the four Rust crates fit together.</p></li>
+    <li><a href="https://github.com/sbleh/yardmaster/blob/master/LICENSE">MIT license</a><p>Use it, fork it, ship it at work.</p></li>
+    <li><a href="https://github.com/sbleh/yardmaster/blob/master/SECURITY.md">Security</a><p>Report vulnerabilities privately through GitHub.</p></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a class="brand" href="/"><span>Yardmaster</span></a><a href="/docs/">Docs</a><a href="https://github.com/sbleh/yardmaster">GitHub</a><a href="https://github.com/sbleh/yardmaster/releases">Releases</a><a href="https://github.com/sbleh/yardmaster/issues">Issues</a>
+  <p class="legal">Screenshots show a sample project. Yardmaster is an independent project and isn’t affiliated with Git or GitHub.</p>
+</div></footer>
+<script src="/site.js" defer></script>
+</body>
+</html>
