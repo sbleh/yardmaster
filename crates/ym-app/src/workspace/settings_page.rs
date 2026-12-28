@@ -612,7 +612,7 @@ impl SettingsPage {
         div()
             .child(section_title(
                 "Appearance",
-                "Theme, text size and layout.",
+                "Theme, text size, layout and updates.",
                 cx,
             ))
             .child(
@@ -647,6 +647,31 @@ impl SettingsPage {
                                 |s, v| s.appearance.ui_font_size = v as f32,
                                 cx,
                             ),
+                            cx,
+                        )),
+                ),
+            )
+            .child(
+                group("Updates", cx).child(
+                    card(cx)
+                        .child(row(
+                            "Check for updates automatically",
+                            "Once a day, on GitHub. Nothing about you or your repositories is sent.",
+                            toggle("auto-update", s.updates.check_automatically, |s, v| {
+                                s.updates.check_automatically = v
+                            }),
+                            cx,
+                        ))
+                        .child(row(
+                            concat!("Yardmaster ", env!("CARGO_PKG_VERSION")),
+                            "The version you are running.",
+                            Button::new("check-updates")
+                                .outline()
+                                .xsmall()
+                                .label("Check now")
+                                .on_click(|_, w, cx| {
+                                    w.dispatch_action(Box::new(crate::actions::CheckForUpdates), cx)
+                                }),
                             cx,
                         )),
                 ),

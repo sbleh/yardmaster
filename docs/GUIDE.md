@@ -29,6 +29,7 @@ All shortcuts are listed (and editable) in Settings → Keyboard and in the comm
 | Cmd/Ctrl+Alt+X (⌘⌥X) | Branch patterns: switch between Only and Hide |
 | Cmd/Ctrl+Shift+V | Switch between graph and branch board |
 | Cmd/Ctrl+B | Toggle sidebar |
+| Cmd/Ctrl+Alt+U | Check for updates |
 | Cmd/Ctrl+, | Settings |
 
 ## Branch order (pinned lanes)

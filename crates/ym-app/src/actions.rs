@@ -10,6 +10,7 @@ actions!(
         Quit,
         OpenSettings,
         OpenCommandPalette,
+        CheckForUpdates,
         AddRepository,
         CloseRepository,
         // Repo switching (Cmd/Ctrl+1..9 dispatch SwitchToRepo with an index)

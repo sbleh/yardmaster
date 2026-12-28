@@ -1,0 +1,204 @@
+# Push a tag like v0.2.0 to publish a release (see RELEASING.md).
+# Run it by hand ("Run workflow") for a dry run: the same builds, unsigned,
+# with throw-away update keys, and nothing is published.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          v=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$v" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match the version $v in Cargo.toml"; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+  macos:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 90
+    # The signing secrets live in this environment, which only v* tags can use.
+    environment: ${{ github.ref_type == 'tag' && 'release' || '' }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      RELEASE: ${{ github.ref_type == 'tag' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the build number is the commit count
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Import the signing certificate
+        if: env.RELEASE == 'true'
+        env:
+          P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+        run: |
+          [[ -n "$P12" && -n "$NOTARY_KEY_P8" ]] || { echo "::error::Signing secrets are missing; run scripts/macos/setup-release.sh once (RELEASING.md)"; exit 1; }
+          [[ -s packaging/sparkle-public-key.txt ]] || { echo "::error::packaging/sparkle-public-key.txt is missing"; exit 1; }
+          kc="$RUNNER_TEMP/signing.keychain-db"; pw=$(openssl rand -hex 24)
+          security create-keychain -p "$pw" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$pw" "$kc"
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$kc" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$pw" "$kc" >/dev/null
+          security list-keychains -d user -s "$kc" login.keychain-db
+          id=$(security find-identity -v -p codesigning "$kc" | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
+          [[ -n "$id" ]] || { echo "::error::No Developer ID Application certificate in MACOS_CERTIFICATE_P12"; exit 1; }
+          echo "SIGN_IDENTITY=$id" >> "$GITHUB_ENV"
+          (umask 077; printf '%s' "$NOTARY_KEY_P8" > "$RUNNER_TEMP/notary.p8")
+          echo "NOTARY_KEY=$RUNNER_TEMP/notary.p8" >> "$GITHUB_ENV"
+
+      - name: Throw-away update key (dry run)
+        if: env.RELEASE != 'true'
+        run: |
+          openssl=$(brew --prefix openssl@3)/bin/openssl
+          head -c 32 /dev/urandom > "$RUNNER_TEMP/seed"
+          base64 < "$RUNNER_TEMP/seed" | tr -d '\n' > "$RUNNER_TEMP/dry-run.key"
+          pub=$( (printf '\x30\x2e\x02\x01\x00\x30\x05\x06\x03\x2b\x65\x70\x04\x22\x04\x20'; cat "$RUNNER_TEMP/seed") \
+            | "$openssl" pkey -inform DER -pubout -outform DER | tail -c 32 | base64)
+          echo "SPARKLE_PUBLIC_KEY=$pub" >> "$GITHUB_ENV"
+
+      - name: Build, sign, notarize
+        env:
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: scripts/macos/build-dmg.sh
+
+      - name: The app starts and loads Sparkle
+        run: |
+          app=dist/Yardmaster.app
+          plutil -p "$app/Contents/Info.plist"
+          codesign -dv --verbose=2 "$app" 2>&1 | head -12
+          lipo -archs "$app/Contents/MacOS/yardmaster"
+          HOME="$RUNNER_TEMP/home"; export HOME; mkdir -p "$HOME"
+          RUST_LOG=yardmaster=info "$app/Contents/MacOS/yardmaster" > app.log 2>&1 & pid=$!
+          for _ in $(seq 30); do sleep 1; grep -q "updates: Sparkle started" app.log && break; done
+          alive=no; kill -0 $pid 2>/dev/null && alive=yes; kill $pid 2>/dev/null || true
+          cat app.log
+          grep -q "updates: Sparkle started" app.log && [[ $alive == yes ]]
+
+      - name: Appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          [[ "$RELEASE" == true ]] || SPARKLE_PRIVATE_KEY=$(cat "$RUNNER_TEMP/dry-run.key")
+          dmg="dist/Yardmaster-$VERSION.dmg"
+          bin="$(scripts/macos/fetch-sparkle.sh)/bin"
+          sig=$(printf '%s' "$SPARKLE_PRIVATE_KEY" | "$bin/sign_update" --ed-key-file - "$dmg")
+          build=$(plutil -extract CFBundleVersion raw dist/Yardmaster.app/Contents/Info.plist)
+          min=$(plutil -extract LSMinimumSystemVersion raw dist/Yardmaster.app/Contents/Info.plist)
+          base="https://github.com/$GITHUB_REPOSITORY/releases"
+          cat > dist/appcast.xml <<XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+            <channel>
+              <title>Yardmaster</title>
+              <link>https://getyardmaster.dev/</link>
+              <item>
+                <title>Yardmaster $VERSION</title>
+                <pubDate>$(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S +0000')</pubDate>
+                <sparkle:version>$build</sparkle:version>
+                <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
+                <sparkle:minimumSystemVersion>$min</sparkle:minimumSystemVersion>
+                <sparkle:fullReleaseNotesLink>$base/tag/v$VERSION</sparkle:fullReleaseNotesLink>
+                <enclosure url="$base/download/v$VERSION/Yardmaster-$VERSION.dmg" type="application/octet-stream" $sig/>
+              </item>
+            </channel>
+          </rss>
+          XML
+          xmllint --noout dist/appcast.xml && cat dist/appcast.xml
+          # The signature must verify with the public key inside the app.
+          printf '%s' "$SPARKLE_PRIVATE_KEY" | "$bin/sign_update" --ed-key-file - --verify "$dmg" "$(sed -n 's/.*edSignature="\([^"]*\)".*/\1/p' <<< "$sig")"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: |
+            dist/*.dmg
+            dist/appcast.xml
+          if-no-files-found: error
+
+      - name: Remove the keys
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/notary.p8" "$RUNNER_TEMP/dry-run.key" "$RUNNER_TEMP/seed"
+
+  linux:
+    needs: version
+    strategy:
+      matrix:
+        # An older Ubuntu, so the binary runs on older distributions too.
+        os: [ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-xcb-dev libxcb1-dev libvulkan-dev libfontconfig-dev libfreetype-dev libssl-dev
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      - run: scripts/linux/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: [version, macos, linux]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Publish the release
+        run: |
+          cd release
+          sha256sum *.dmg *.tar.gz > SHA256SUMS
+          # All files first, then visible: "latest" never points at half a release.
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "Yardmaster $VERSION" --generate-notes *
+          gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+      - name: Update the Homebrew cask
+        run: |
+          sha=$(sha256sum "release/Yardmaster-$VERSION.dmg" | cut -d' ' -f1)
+          sed "s/@VERSION@/$VERSION/; s/@SHA256@/$sha/" packaging/yardmaster.rb.in > Casks/yardmaster.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/yardmaster.rb
+          git commit -m "Homebrew cask: Yardmaster $VERSION" && git push

@@ -192,6 +192,7 @@ pub fn open_models(cx: &App) -> Vec<Entity<RepoModel>> {
 impl Workspace {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let toolbar = cx.new(|cx| Toolbar::new(window, cx));
+        window.defer(cx, crate::updates::init);
         cx.set_global(WorkspaceGlobal(cx.weak_entity()));
         let settings = Settings::get(cx).clone();
         let mut subs = Vec::new();
@@ -1085,6 +1086,10 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &NextRepository, w, cx| this.step_repo(1, w, cx)))
             .on_action(cx.listener(|this, _: &PreviousRepository, w, cx| this.step_repo(-1, w, cx)))
             .on_action(cx.listener(|this, _: &OpenSettings, w, cx| this.open_settings(w, cx)))
+            .on_action(cx.listener(|_, _: &CheckForUpdates, w, cx| {
+                // Deferred: the notification layer is part of this window's root.
+                w.defer(cx, crate::updates::check_now)
+            }))
             .on_action(
                 cx.listener(|this, _: &OpenCommandPalette, w, cx| this.toggle_palette(w, cx)),
             )

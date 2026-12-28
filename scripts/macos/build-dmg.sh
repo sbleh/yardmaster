@@ -6,24 +6,25 @@
 # Output: dist/Yardmaster.app and dist/Yardmaster-<version>.dmg
 #
 # By default the binary is universal (Apple Silicon + Intel) and ad-hoc signed,
-# which is enough for internal use (see "Gatekeeper" below). Options via env:
+# which is enough on the Mac that built it. Options via env:
 #
 #   ARCHS="aarch64"            only build for Apple Silicon (faster); or "x86_64"
 #   SIGN_IDENTITY="Developer ID Application: Name (TEAMID)"
 #                              sign with a real certificate (hardened runtime)
 #   NOTARY_PROFILE=profile     also notarize + staple, using credentials stored via
 #                              `xcrun notarytool store-credentials profile ...`
+#   NOTARY_KEY=AuthKey.p8 NOTARY_KEY_ID=... NOTARY_ISSUER_ID=...
+#                              the same with an App Store Connect API key (CI)
+#   SPARKLE_PUBLIC_KEY=...     embed Sparkle for in-app updates (default: the
+#                              key in packaging/sparkle-public-key.txt; without
+#                              one the app only links to new releases)
 #   SKIP_DMG=1                 only build the .app
-#
-# Gatekeeper: ad-hoc signed apps downloaded from the internet / chat are
-# quarantined. Recipients either right-click the app → Open (then confirm), or run
-#   xattr -dr com.apple.quarantine "/Applications/Yardmaster.app"
 set -euo pipefail
 
 [[ "$(uname)" == "Darwin" ]] || { echo "This script must run on macOS." >&2; exit 1; }
 
 APP_NAME="Yardmaster"
-BUNDLE_ID="io.yardmaster.app"
+BUNDLE_ID="dev.getyardmaster.app" # permanent: identifies the app to macOS and Sparkle
 BIN_NAME="yardmaster"
 MIN_MACOS="11.0"
 
@@ -38,6 +39,19 @@ app="$dist/$APP_NAME.app"
 archs=${ARCHS:-"aarch64 x86_64"}
 
 echo "==> $APP_NAME $version ($build_number), archs: $archs"
+
+sparkle_key=${SPARKLE_PUBLIC_KEY:-$(cat packaging/sparkle-public-key.txt 2>/dev/null || true)}
+feed="https://github.com/sbleh/yardmaster/releases/latest/download/appcast.xml"
+
+notary=()
+if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+  notary=(--keychain-profile "$NOTARY_PROFILE")
+elif [[ -n "${NOTARY_KEY:-}" ]]; then
+  notary=(--key "$NOTARY_KEY" --key-id "${NOTARY_KEY_ID:?}" --issuer "${NOTARY_ISSUER_ID:?}")
+fi
+if [[ ${#notary[@]} -gt 0 && -z "${SIGN_IDENTITY:-}" ]]; then
+  echo "Notarizing needs SIGN_IDENTITY." >&2; exit 1
+fi
 
 # 1. Compile ---------------------------------------------------------------
 export MACOSX_DEPLOYMENT_TARGET="$MIN_MACOS"
@@ -85,6 +99,23 @@ else
   echo "warning: $src_icon missing or unreadable; building without an app icon" >&2
 fi
 
+# Sparkle, for in-app updates
+sparkle_plist=""
+if [[ -n "$sparkle_key" ]]; then
+  sparkle_dir=$(scripts/macos/fetch-sparkle.sh)
+  mkdir -p "$app/Contents/Frameworks"
+  ditto "$sparkle_dir/Sparkle.framework" "$app/Contents/Frameworks/Sparkle.framework"
+  # The XPC services are only for sandboxed apps.
+  rm -rf "$app/Contents/Frameworks/Sparkle.framework/XPCServices" \
+         "$app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices"
+  sparkle_plist="<key>SUFeedURL</key><string>$feed</string>
+  <key>SUPublicEDKey</key><string>$sparkle_key</string>
+  <key>SUEnableAutomaticChecks</key><true/>
+  <key>SUVerifyUpdateBeforeExtraction</key><true/>"
+else
+  echo "==> no Sparkle key: building without in-app updates"
+fi
+
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -103,28 +134,42 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>LSApplicationCategoryType</key>    <string>public.app-category.developer-tools</string>
   <key>NSHighResolutionCapable</key>      <true/>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
-  <key>NSHumanReadableCopyright</key>     <string>Internal tool</string>
+  <key>NSHumanReadableCopyright</key>     <string>MIT License</string>
+  $sparkle_plist
 </dict>
 </plist>
 PLIST
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 
 # 3. Sign ------------------------------------------------------------------
-if [[ -n "${SIGN_IDENTITY:-}" ]]; then
-  echo "==> codesign ($SIGN_IDENTITY)"
-  codesign --force --deep --timestamp --options runtime --sign "$SIGN_IDENTITY" "$app"
-else
-  echo "==> ad-hoc codesign (internal use)"
-  codesign --force --deep --sign - "$app"
+# Inside out: nested code first, the app last.
+sign=(codesign --force --sign "${SIGN_IDENTITY:--}")
+[[ -n "${SIGN_IDENTITY:-}" ]] && sign+=(--timestamp --options runtime)
+echo "==> codesign (${SIGN_IDENTITY:-ad-hoc})"
+fw="$app/Contents/Frameworks/Sparkle.framework"
+if [[ -d "$fw" ]]; then
+  "${sign[@]}" "$fw/Versions/B/Autoupdate"
+  "${sign[@]}" "$fw/Versions/B/Updater.app"
+  "${sign[@]}" "$fw"
 fi
+"${sign[@]}" "$app"
 codesign --verify --deep --strict "$app"
+
+if [[ ${#notary[@]} -gt 0 ]]; then
+  echo "==> notarizing the app"
+  zip="$dist/notarize.zip"
+  ditto -c -k --keepParent "$app" "$zip"
+  xcrun notarytool submit "$zip" "${notary[@]}" --wait
+  rm -f "$zip"
+  xcrun stapler staple "$app"
+fi
 
 [[ -n "${SKIP_DMG:-}" ]] && { echo "==> done: $app"; exit 0; }
 
 # 4. DMG -------------------------------------------------------------------
 dmg="$dist/Yardmaster-$version.dmg"
 staging=$(mktemp -d)
-cp -R "$app" "$staging/"
+ditto "$app" "$staging/$APP_NAME.app"
 ln -s /Applications "$staging/Applications"
 rm -f "$dmg"
 echo "==> hdiutil create $dmg"
@@ -136,11 +181,11 @@ if [[ -n "${SIGN_IDENTITY:-}" ]]; then
 fi
 
 # 5. Notarize (optional) ---------------------------------------------------
-if [[ -n "${NOTARY_PROFILE:-}" ]]; then
-  [[ -n "${SIGN_IDENTITY:-}" ]] || { echo "NOTARY_PROFILE needs SIGN_IDENTITY" >&2; exit 1; }
-  echo "==> notarizing (this can take a few minutes)"
-  xcrun notarytool submit "$dmg" --keychain-profile "$NOTARY_PROFILE" --wait
+if [[ ${#notary[@]} -gt 0 ]]; then
+  echo "==> notarizing the DMG"
+  xcrun notarytool submit "$dmg" "${notary[@]}" --wait
   xcrun stapler staple "$dmg"
+  spctl --assess --type open --context context:primary-signature --verbose "$dmg"
 fi
 
 echo "==> done"

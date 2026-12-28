@@ -25,3 +25,8 @@ async-channel = "2"
 futures = "0.3"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 regex = "1"
+
+# In-app updates load Sparkle at run time (see src/updates.rs).
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+objc2 = "0.6"

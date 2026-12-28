@@ -91,6 +91,13 @@ pub fn commands() -> Vec<CommandDef> {
             None,
         ),
         def(
+            CheckForUpdates,
+            "Check for Updates…",
+            "Application",
+            &["secondary-alt-u"],
+            None,
+        ),
+        def(
             AddRepository,
             "Add Repository…",
             "Repositories",

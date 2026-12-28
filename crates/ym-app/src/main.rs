@@ -4,6 +4,7 @@
 //! * `actions`      — every user command (shared; add new ones at the end of the list).
 //! * `repo_model`   — per-repo state entity: loading, fetching, watcher, actions.
 //! * `settings`     — persisted settings (`settings::graph` belongs to the graph view).
+//! * `updates`      — update checks; Sparkle in macOS release builds.
 //! * `workspace`    — window shell: sidebar, toolbar, repo switching, settings page.
 //! * `graph_view`   — commit table + graph painting + find.
 //! * `details`      — commit details panel + diff viewer.
@@ -18,6 +19,7 @@ mod repo_model;
 mod settings;
 mod shell_env;
 mod theme;
+mod updates;
 mod workspace;
 
 use gpui_kit::*;
@@ -41,7 +43,7 @@ fn main() {
                     title: Some("Yardmaster".into()),
                     ..gpui_kit::component::TitleBar::title_bar_options()
                 }),
-                app_id: Some("io.yardmaster.app".into()),
+                app_id: Some("dev.getyardmaster.app".into()),
                 ..base
             };
             cx.on_window_closed(|cx, _| {
@@ -54,6 +56,14 @@ fn main() {
                 cx.new(|cx| workspace::Workspace::new(window, cx))
             })
             .expect("failed to open window");
+            #[cfg(target_os = "macos")]
+            cx.set_menus(vec![Menu::new("Yardmaster").items([
+                MenuItem::action("Check for Updates…", actions::CheckForUpdates),
+                MenuItem::separator(),
+                MenuItem::action("Settings…", actions::OpenSettings),
+                MenuItem::separator(),
+                MenuItem::action("Quit Yardmaster", actions::Quit),
+            ])]);
             cx.activate(true);
         });
 }

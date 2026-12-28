@@ -41,6 +41,8 @@ The website and its docs page are the plain HTML in `site/`; preview them with
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+Releases are described in [RELEASING.md](RELEASING.md).
+
 ## Before you open a pull request
 
 ```bash

@@ -42,7 +42,8 @@ submodules, and keeps the full commit graph one keystroke away.
   refreshed after every fetch.
 - **Your git, your credentials.** Yardmaster runs your own `git` (and `gh` for
   pull requests), so hooks, credential helpers and SSH config behave exactly
-  like in the terminal. Nothing is sent anywhere else.
+  like in the terminal. No account, no telemetry; a daily check for new versions
+  can be turned off.
 
 | Commit graph | Per-repository settings |
 |---|---|

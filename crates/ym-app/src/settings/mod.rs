@@ -14,7 +14,7 @@ use std::path::PathBuf;
 
 /// All settings. Split in two:
 ///
-/// * **Global** preferences: `appearance`, `fetch`, `graph` (display),
+/// * **Global** preferences: `appearance`, `fetch`, `updates`, `graph` (display),
 ///   `board` (display) and `keybindings`.
 /// * **Repositories**: the list (`repositories`, `active_repository`) and
 ///   each repository's / submodule's own settings in `repos` (default branch,
@@ -28,6 +28,7 @@ pub struct Settings {
     pub fetch: FetchSettings,
     pub graph: graph::GraphSettings,
     pub board: BoardSettings,
+    pub updates: UpdateSettings,
     /// User keybinding overrides: command id -> keystroke(s).
     pub keybindings: Vec<keymap::KeybindingOverride>,
     /// Repositories in switcher order (Cmd/Ctrl+1 = first).
@@ -134,6 +135,21 @@ impl Default for BoardSettings {
             show_merged: true,
             pull_requests: true,
             only_mine: false,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct UpdateSettings {
+    /// Look for a new version once a day.
+    pub check_automatically: bool,
+}
+
+impl Default for UpdateSettings {
+    fn default() -> Self {
+        Self {
+            check_automatically: true,
         }
     }
 }

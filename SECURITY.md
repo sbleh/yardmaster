@@ -23,7 +23,8 @@ own repositories. Of particular interest:
 - running commands or touching files outside what an action promises
   (e.g. through crafted branch names, remote URLs or repository content);
 - leaking credentials, tokens or repository content;
-- the update mechanism, once there is one (downloads must be verified).
+- the update mechanism: macOS builds only install updates signed with the
+  project's EdDSA key and notarized by Apple.
 
 Problems in `git`, `gh` or your git configuration itself are out of scope; please
 report those to the respective projects.
