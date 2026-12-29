@@ -4,3 +4,4 @@
 !assets/**/*.png
 /.claude/
 /dist/
+!/site/**/*.png
