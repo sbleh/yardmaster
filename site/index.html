@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yardmaster: see where every branch stands</title>
-<meta name="description" content="Open-source desktop app that puts the branches of all your git repositories on one board: owner, drift, pull request, checks, and what merges next. For macOS, Linux and Windows, built in Rust.">
+<title>Yardmaster: manage the code your agents write</title>
+<meta name="description" content="Open-source desktop app for the part of coding that starts after the typing: every branch of every repository on one board, with owner, drift, pull request, checks, and what merges next. For macOS, Linux and Windows.">
 <link rel="canonical" href="https://getyardmaster.dev/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getyardmaster.dev/">
-<meta property="og:title" content="Yardmaster: see where every branch stands">
-<meta property="og:description" content="An open-source branch board for all your git repositories, built for the age of coding agents.">
+<meta property="og:title" content="Yardmaster: manage the code your agents write">
+<meta property="og:description" content="The editor was built for typing code. Yardmaster is built for keeping track of it, reviewing it and merging it. Open source.">
 <meta property="og:image" content="https://getyardmaster.dev/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Yardmaster: see where every branch stands">
+<meta property="og:image:alt" content="Yardmaster: manage the code your agents write">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,7 +29,7 @@
 </defs></svg>
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><svg aria-hidden="true"><use href="#tile"/></svg><span>Yardmaster</span></a>
-  <nav aria-label="Main"><a class="opt" href="/#board">Board</a><a class="opt" href="/#graph">Graph</a><a class="opt" href="/#open-source">Open source</a><a href="/docs/">Docs</a></nav>
+  <nav aria-label="Main"><a class="opt" href="/#why">Why</a><a class="opt" href="/#board">Board</a><a class="opt" href="/#graph">Graph</a><a class="opt" href="/#open-source">Open source</a><a href="/docs/">Docs</a></nav>
   <a class="icon" href="https://github.com/sbleh/yardmaster" aria-label="GitHub repository"><svg aria-hidden="true"><use href="#gh"/></svg></a>
   <button class="icon" id="theme" type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg class="line on-dark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v1.7M10 16.5v1.7M1.8 10h1.7M16.5 10h1.7M4.2 4.2l1.2 1.2M14.6 14.6l1.2 1.2M4.2 15.8l1.2-1.2M14.6 5.4l1.2-1.2"/></svg><svg class="line on-light" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 11.6A7.2 7.2 0 0 1 8.4 3a7.2 7.2 0 1 0 8.6 8.6Z"/></svg></button>
   <a class="btn solid opt" href="/#install">Install</a>
@@ -38,14 +38,25 @@
 <main id="main">
 <section class="hero"><div class="wrap">
   <div class="hero-head">
-    <h1>See where every branch stands</h1>
+    <h1>Manage the code your agents write</h1>
     <div>
-      <p class="lede">Coding agents open branches faster than anyone can track. Yardmaster puts them all on one board, across every repository: who owns each one, how far it has drifted, and what merges next.</p>
+      <p class="lede">Agents do more and more of the typing. Your work moves to directing, reviewing and merging. Yardmaster is the desktop app for that part: every branch of every repository on one board, with who owns it, how far it has drifted and what merges next.</p>
       <div class="btns"><a class="btn solid" id="get" href="#install">Install Yardmaster</a><a class="btn" href="https://github.com/sbleh/yardmaster"><svg aria-hidden="true"><use href="#gh"/></svg>View on GitHub</a></div>
       <p class="fine">Free and open source. For macOS, Linux and Windows.</p>
     </div>
   </div>
   <div class="shot crop"><img class="on-dark" fetchpriority="high" src="/img/board-dark-sm.webp" srcset="/img/board-dark-sm.webp 1440w,/img/board-dark.webp 2880w" sizes="(max-width:680px) 880px,min(1160px,92vw)" width="1440" height="740" alt="The Yardmaster board for a sample project. Long-lived branches dev, main and staging sit in a top row. Below, branch cards are sorted into Active, In review, Stale and Merged, each with owner, age, commits ahead and behind, and pull request state."><img class="on-light" loading="lazy" src="/img/board-light-sm.webp" srcset="/img/board-light-sm.webp 1440w,/img/board-light.webp 2880w" sizes="(max-width:680px) 880px,min(1160px,92vw)" width="1440" height="740" alt="The Yardmaster board for a sample project. Long-lived branches dev, main and staging sit in a top row. Below, branch cards are sorted into Active, In review, Stale and Merged, each with owner, age, commits ahead and behind, and pull request state."></div>
+</div></section>
+
+<section class="band" id="why"><div class="wrap">
+  <h2>It’s time to rethink the IDE</h2>
+  <p class="lede">IDEs put the open file at the center, because writing it was the work. Now several agents write at once, in several repositories, and the questions have changed. What’s in progress? What’s ready for review? What can ship?</p>
+  <p class="lede">Nobody knows yet what the IDE for this looks like, and it won’t arrive in one big step. Yardmaster is our first step.</p>
+  <div class="panel"><ul class="cells three" style="--n:3">
+    <li><h3>It starts with branches</h3><p>That’s where the work of agents piles up first, and where it’s easiest to lose track.</p></li>
+    <li><h3>It evolves with how we work</h3><p>Our habits with agents change every few months. Yardmaster is maintained and keeps changing with them.</p></li>
+    <li><h3>It’s open to your feedback</h3><p>What do you miss when agents write your code? <a href="https://github.com/sbleh/yardmaster/issues/new">Tell us on GitHub</a>. It shapes what comes next.</p></li>
+  </ul></div>
 </div></section>
 
 <section class="band" id="board"><div class="wrap">
@@ -117,7 +128,7 @@
 <section class="band" id="install"><div class="wrap split start">
   <div>
     <h2>Install</h2>
-    <p class="lede">Yardmaster is at version 0.1. It works with the git on your computer, so there’s no account and nothing to configure.</p>
+    <p class="lede">Yardmaster is at version 0.1 and under active development. It works with the git on your computer, so there’s no account and nothing to configure.</p>
     <p class="lede">To see pull requests on the board, also install the <a href="https://cli.github.com">GitHub CLI</a> and run <code class="nb">gh auth login</code>.</p>
     <p class="lede">Prefer to compile it? <a href="/docs/#build">Build from source</a>.</p>
   </div>
@@ -160,7 +171,7 @@ yardmaster-linux-$(uname -m)/install.sh</code></pre></div>
     </dl>
   </div>
   <div class="panel"><ul class="cells">
-    <li><h3><a href="https://github.com/sbleh/yardmaster/issues/new">Report a bug</a></h3><p>A screenshot and your git version help most.</p></li>
+    <li><h3><a href="https://github.com/sbleh/yardmaster/issues/new">Share feedback</a></h3><p>Ideas, wishes and bugs are all welcome.</p></li>
     <li><h3><a href="https://github.com/sbleh/yardmaster/blob/master/docs/ARCHITECTURE.md">Read the architecture</a></h3><p>How the four Rust crates fit together.</p></li>
     <li><h3><a href="https://github.com/sbleh/yardmaster/blob/master/LICENSE">MIT license</a></h3><p>Use it, fork it, ship it at work.</p></li>
     <li><h3><a href="https://github.com/sbleh/yardmaster/blob/master/SECURITY.md">Security</a></h3><p>Report vulnerabilities privately through GitHub.</p></li>
