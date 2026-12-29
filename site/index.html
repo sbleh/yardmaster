@@ -18,7 +18,7 @@
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b0c0e">
 <script>try{if(localStorage.theme==="light")document.documentElement.dataset.theme="light"}catch{}</script>
-<link rel="stylesheet" href="/style.css?v=4">
+<link rel="stylesheet" href="/style.css?v=5">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Yardmaster","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://getyardmaster.dev/","license":"https://github.com/sbleh/yardmaster/blob/master/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
@@ -48,9 +48,12 @@
   <div class="shot crop"><img class="on-dark" fetchpriority="high" src="/img/board-dark-sm.webp" srcset="/img/board-dark-sm.webp 1440w,/img/board-dark.webp 2880w" sizes="(max-width:680px) 880px,min(1160px,92vw)" width="1440" height="740" alt="The Yardmaster board for a sample project. Long-lived branches dev, main and staging sit in a top row. Below, branch cards are sorted into Active, In review, Stale and Merged, each with owner, age, commits ahead and behind, and pull request state."><img class="on-light" loading="lazy" src="/img/board-light-sm.webp" srcset="/img/board-light-sm.webp 1440w,/img/board-light.webp 2880w" sizes="(max-width:680px) 880px,min(1160px,92vw)" width="1440" height="740" alt="The Yardmaster board for a sample project. Long-lived branches dev, main and staging sit in a top row. Below, branch cards are sorted into Active, In review, Stale and Merged, each with owner, age, commits ahead and behind, and pull request state."></div>
 </div></section>
 
-<section class="used" aria-label="Who uses Yardmaster"><div class="wrap">
-  <a href="https://capacities.io" aria-label="Capacities"><span class="cap"></span></a>
-  <p>Yardmaster is used to develop <a href="https://capacities.io">Capacities</a>, the studio for your mind.</p>
+<section class="used" aria-labelledby="used"><div class="wrap">
+  <p id="used">Used at</p>
+  <!-- One <li> per company: a single-colour logo in /img, and its width and aspect ratio here. -->
+  <ul>
+    <li><a href="https://capacities.io" aria-label="Capacities" style="--logo:url(/img/capacities.webp);--w:132px;--r:640/103"></a></li>
+  </ul>
 </div></section>
 
 <section class="band" id="why"><div class="wrap">
